@@ -1,17 +1,17 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { eventContext } from '../logging/context/event-context';
 
 @Injectable()
 export class PaymentService {
-  private readonly logger = new Logger(PaymentService.name);
-
   async processPayment(orderId: string, amount: number): Promise<string> {
-    this.logger.log('Processing payment');
-    this.logger.log(`Payment amount: ${amount}`);
+    const event = eventContext.getStore();
+    event.paymentAmount = amount;
 
     // Mock payment processing
     const paymentId = `pay-${Date.now()}`;
 
-    this.logger.log('Payment successful');
+    event.paymentId = paymentId;
+    event.paymentStatus = 'completed';
     return paymentId;
   }
 }

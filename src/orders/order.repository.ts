@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { eventContext } from '../logging/context/event-context';
 
 export interface Order {
   id: string;
@@ -10,12 +11,7 @@ export interface Order {
 
 @Injectable()
 export class OrderRepository {
-  private readonly logger = new Logger(OrderRepository.name);
-
   async save(order: Omit<Order, 'id' | 'createdAt'>): Promise<Order> {
-    this.logger.log('Saving order to database');
-    this.logger.log(`Order ID: ${order.userId}`);
-
     // Mock save operation
     const savedOrder: Order = {
       id: `order-${Date.now()}`,
@@ -23,7 +19,9 @@ export class OrderRepository {
       createdAt: new Date(),
     };
 
-    this.logger.log('Order saved');
+    const event = eventContext.getStore();
+    event.orderId = savedOrder.id;
+
     return savedOrder;
   }
 }
